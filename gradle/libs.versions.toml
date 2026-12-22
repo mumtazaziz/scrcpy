@@ -1,0 +1,11 @@
+[versions]
+androidGradlePlugin = "9.5.3"
+bouncycastle = "1.87"
+junit = "4.13.2"
+
+[libraries]
+bouncycastle-tls = { module = "org.bouncycastle:bctls-jdk18on", version.ref = "bouncycastle" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }

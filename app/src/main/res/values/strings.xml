@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Scrcpy</string>
+
+    <string name="network_title">Network device</string>
+    <string name="address_hint">IP address:port</string>
+    <string name="network_help">Enable “Wireless debugging” in the developer options of the device to control (Android 11 and later), and pair it the first time. For older versions, run “adb tcpip 5555” once from a computer.</string>
+    <string name="connect">Connect</string>
+    <string name="invalid_address">Enter an address like 192.168.1.2:5555</string>
+    <string name="local_network_required">Without this permission, devices on the local network cannot be reached</string>
+    <string name="recent_title">Recent devices</string>
+    <string name="remove">Remove</string>
+    <string name="remove_device">Remove %1$s from the recent devices?</string>
+    <string name="usb_title">USB devices</string>
+
+    <string name="pair">Pair</string>
+    <string name="pair_title">Pair a device</string>
+    <string name="pair_help">On the device to control, open “Wireless debugging”, then “Pair device with pairing code”. The port is not the same as the one used to connect.</string>
+    <string name="pair_code_hint">Pairing code</string>
+    <string name="invalid_pairing_address">Enter the address and port displayed with the pairing code</string>
+    <string name="pairing_code_required">Enter the pairing code</string>
+    <string name="pairing">Pairing…</string>
+    <string name="pairing_succeeded">Paired. You can now connect, using the port displayed on the “Wireless debugging” screen.</string>
+    <string name="wrong_pairing_code">Wrong pairing code</string>
+    <string name="pairing_failed">Pairing failed: %1$s</string>
+
+    <string name="options_title">Options</string>
+    <string name="max_size">Maximum size</string>
+    <string name="bit_rate">Video bit rate</string>
+    <string name="max_fps">Maximum frame rate</string>
+    <string name="video_codec">Video codec</string>
+    <string name="audio">Forward audio (Android 11 and later)</string>
+    <string name="turn_screen_off">Turn off the device screen</string>
+    <string name="automatic">Automatic</string>
+    <string name="unlimited">Unlimited</string>
+    <string name="pixels">%1$d px</string>
+    <string name="mbps">%1$d Mbps</string>
+    <string name="fps">%1$d fps</string>
+
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_authorize">Allow USB debugging on the device to continue</string>
+    <string name="status_disconnected">Device disconnected</string>
+    <string name="status_failed">Connection failed\n\n%1$s</string>
+    <string name="retry">Retry</string>
+    <string name="close">Close</string>
+    <string name="audio_unavailable">Audio is not available</string>
+
+    <string name="button_back">Back</string>
+    <string name="button_home">Home</string>
+    <string name="button_recents">Recent apps</string>
+    <string name="button_power">Power</string>
+</resources>
