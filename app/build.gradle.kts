@@ -2,6 +2,10 @@ plugins {
   alias(libs.plugins.android.application)
 }
 
+// Set by GitHub Actions. Without them, the release build is not signed.
+val signingKeystore = providers.environmentVariable("SIGNING_KEYSTORE_FILE").orNull
+val signingPassword = providers.environmentVariable("SIGNING_PASSWORD").orNull
+
 android {
   namespace = "io.github.mumtazaziz.scrcpy"
   compileSdk {
@@ -12,12 +16,24 @@ android {
     applicationId = "io.github.mumtazaziz.scrcpy"
     minSdk = 26
     targetSdk = 37
-    versionCode = 1
+    versionCode = providers.environmentVariable("VERSION_CODE").orNull?.toInt() ?: 1
     versionName = "1.0"
+  }
+
+  signingConfigs {
+    if (signingKeystore != null) {
+      create("release") {
+        storeFile = file(signingKeystore)
+        storePassword = signingPassword
+        keyAlias = "scrcpy"
+        keyPassword = signingPassword // PKCS12 uses the same password for both
+      }
+    }
   }
 
   buildTypes {
     release {
+      signingConfig = signingConfigs.findByName("release")
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
