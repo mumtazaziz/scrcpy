@@ -29,6 +29,9 @@ While mirroring, the back gesture is forwarded to the device. Use the ✕ button
 ./gradlew assembleDebug testDebugUnitTest
 ```
 
+GitHub Actions runs the same build on `main` and pull requests, and attaches the debug APK to each run (_Actions_ → run →
+_Artifacts_).
+
 `LiveDeviceTest` also runs the ADB and scrcpy protocols from the computer against a real device, see its documentation:
 
 ```bash
