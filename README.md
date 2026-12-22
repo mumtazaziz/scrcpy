@@ -29,8 +29,11 @@ While mirroring, the back gesture is forwarded to the device. Use the ✕ button
 ./gradlew assembleDebug testDebugUnitTest
 ```
 
-GitHub Actions runs the same build on `main` and pull requests, and attaches the debug APK to each run (_Actions_ → run →
-_Artifacts_).
+GitHub Actions runs the same build on `main` and pull requests, and attaches the APKs to each run (_Actions_ → run →
+_Artifacts_). The release APK is signed if the repository has these secrets:
+
+- `SIGNING_KEYSTORE`: a PKCS12 keystore encoded in base64, containing a key with the alias `scrcpy`
+- `SIGNING_PASSWORD`: its password
 
 `LiveDeviceTest` also runs the ADB and scrcpy protocols from the computer against a real device, see its documentation:
 
