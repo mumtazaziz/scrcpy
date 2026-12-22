@@ -1,6 +1,7 @@
 package io.github.mumtazaziz.scrcpy.ui
 
 import android.annotation.SuppressLint
+import android.annotation.TargetApi
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -78,10 +79,12 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, ::handleBack)
         }
+        setRotationAnimation(WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT)
         if (Build.VERSION.SDK_INT >= 30) {
             root.setOnApplyWindowInsetsListener { view, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                updateRotationAnimation(insets)
                 WindowInsets.CONSUMED
             }
         }
@@ -225,6 +228,29 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback {
             navigationBar.getChildAt(i).layoutParams =
                 if (landscape) LinearLayout.LayoutParams(match, 0, 1f) else LinearLayout.LayoutParams(0, match, 1f)
         }
+    }
+
+    /**
+     * Avoid the transition of the system on rotation, like camera apps.
+     *
+     * A seamless rotation does not even freeze the screen, but the system only accepts it if its own navigation bar stays
+     * in place, i.e. with gesture navigation. Otherwise it would use a cross-fade, so prefer to switch at once.
+     */
+    @TargetApi(30)
+    private fun updateRotationAnimation(insets: WindowInsets) {
+        val buttons = insets.getInsetsIgnoringVisibility(WindowInsets.Type.tappableElement())
+        val hasButtons = buttons.left > 0 || buttons.right > 0 || buttons.bottom > 0
+        setRotationAnimation(
+            if (hasButtons) WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT
+            else WindowManager.LayoutParams.ROTATION_ANIMATION_SEAMLESS,
+        )
+    }
+
+    private fun setRotationAnimation(animation: Int) {
+        val attributes = window.attributes
+        if (attributes.rotationAnimation == animation) return
+        attributes.rotationAnimation = animation
+        window.attributes = attributes
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
