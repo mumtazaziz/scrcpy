@@ -2,9 +2,11 @@ package io.github.mumtazaziz.scrcpy.media
 
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
 import android.media.MediaCodec
 import android.media.MediaFormat
+import android.os.Build
 import io.github.mumtazaziz.scrcpy.protocol.MediaStream
 import java.io.Closeable
 import java.nio.ByteBuffer
@@ -27,12 +29,17 @@ class AudioPlayer : MediaStream.Listener, Closeable {
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
             .build()
-        track = AudioTrack.Builder()
-            .setAudioFormat(format)
-            .setAudioAttributes(attributes)
-            .setBufferSizeInBytes(maxOf(minSize, SAMPLE_RATE * FRAME_SIZE * BUFFER_MS / 1000))
-            .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-            .build()
+        val bufferSize = maxOf(minSize, SAMPLE_RATE * FRAME_SIZE * BUFFER_MS / 1000)
+        track = if (Build.VERSION.SDK_INT >= 26) {
+            AudioTrack.Builder()
+                .setAudioFormat(format)
+                .setAudioAttributes(attributes)
+                .setBufferSizeInBytes(bufferSize)
+                .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                .build()
+        } else {
+            AudioTrack(attributes, format, bufferSize, AudioTrack.MODE_STREAM, AudioManager.AUDIO_SESSION_ID_GENERATE)
+        }
         track.play()
     }
 

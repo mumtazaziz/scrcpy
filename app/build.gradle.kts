@@ -14,7 +14,7 @@ android {
 
   defaultConfig {
     applicationId = "io.github.mumtazaziz.scrcpy"
-    minSdk = 26
+    minSdk = 21
     targetSdk = 37
     versionCode = providers.environmentVariable("VERSION_CODE").orNull?.toInt() ?: 1
     versionName = "1.0"

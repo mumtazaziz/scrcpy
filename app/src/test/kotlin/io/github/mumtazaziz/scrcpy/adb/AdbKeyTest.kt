@@ -2,6 +2,7 @@ package io.github.mumtazaziz.scrcpy.adb
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.File
 import java.math.BigInteger
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -41,6 +42,18 @@ class AdbKeyTest {
         }
         assertEquals("3021300906052b0e03021a05000414", digestInfo.take(15).joinToString("") { "%02x".format(it) })
         assertEquals(token.toList(), digestInfo.drop(15))
+    }
+
+    @Test
+    fun keyIsReloaded() {
+        val file = File.createTempFile("adbkey", null)
+        try {
+            file.delete()
+            val created = AdbKey.loadOrCreate(file)
+            assertEquals(created.publicKeyLine(), AdbKey.loadOrCreate(file).publicKeyLine())
+        } finally {
+            file.delete()
+        }
     }
 
     @Test
