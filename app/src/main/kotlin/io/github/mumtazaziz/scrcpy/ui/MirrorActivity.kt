@@ -79,12 +79,11 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, ::handleBack)
         }
-        setRotationAnimation(WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT)
+        updateRotationAnimation()
         if (Build.VERSION.SDK_INT >= 30) {
             root.setOnApplyWindowInsetsListener { view, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-                updateRotationAnimation(insets)
                 WindowInsets.CONSUMED
             }
         }
@@ -210,6 +209,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         updateOrientation(newConfig)
+        updateRotationAnimation()
     }
 
     /** Put the navigation bar on the shortest side, to leave as much space as possible to the video. */
@@ -236,25 +236,29 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback {
      * A seamless rotation does not even freeze the screen, but the system only accepts it if its own navigation bar stays
      * in place, i.e. with gesture navigation. Otherwise it would use a cross-fade, so prefer to switch at once.
      */
-    @TargetApi(30)
-    private fun updateRotationAnimation(insets: WindowInsets) {
-        val buttons = insets.getInsetsIgnoringVisibility(WindowInsets.Type.tappableElement())
-        val hasButtons = buttons.left > 0 || buttons.right > 0 || buttons.bottom > 0
-        setRotationAnimation(
-            if (hasButtons) WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT
-            else WindowManager.LayoutParams.ROTATION_ANIMATION_SEAMLESS,
-        )
-    }
-
-    private fun setRotationAnimation(animation: Int) {
+    private fun updateRotationAnimation() {
         val attributes = window.attributes
+        val animation = if (Build.VERSION.SDK_INT >= 30 && !hasNavigationButtons()) {
+            WindowManager.LayoutParams.ROTATION_ANIMATION_SEAMLESS
+        } else {
+            WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT
+        }
         if (attributes.rotationAnimation == animation) return
         attributes.rotationAnimation = animation
         window.attributes = attributes
     }
 
+    /** Whether the navigation bar of this device contains buttons (even if it is hidden), unlike the gesture handle. */
+    @TargetApi(30)
+    private fun hasNavigationButtons(): Boolean {
+        val insets = windowManager.currentWindowMetrics.windowInsets
+            .getInsetsIgnoringVisibility(WindowInsets.Type.tappableElement())
+        return insets.left > 0 || insets.right > 0 || insets.bottom > 0 // the top is the status bar
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) updateRotationAnimation() // the navigation mode may have been changed in the settings
         if (hasFocus) hideSystemBars() else touchTracker.cancel()
     }
 
