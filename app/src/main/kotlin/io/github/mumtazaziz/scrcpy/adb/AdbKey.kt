@@ -1,5 +1,8 @@
 package io.github.mumtazaziz.scrcpy.adb
 
+import org.bouncycastle.crypto.params.RSAPrivateCrtKeyParameters
+import org.bouncycastle.crypto.util.PrivateKeyFactory
+import org.bouncycastle.util.encoders.Base64
 import java.io.File
 import java.math.BigInteger
 import java.nio.ByteBuffer
@@ -7,8 +10,7 @@ import java.nio.ByteOrder
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.interfaces.RSAPrivateCrtKey
-import java.security.spec.PKCS8EncodedKeySpec
-import java.util.Base64
+import java.security.spec.RSAPrivateCrtKeySpec
 
 /** The RSA key identifying this app to the devices it controls (the equivalent of `~/.android/adbkey`). */
 class AdbKey(val privateKey: RSAPrivateCrtKey) {
@@ -42,8 +44,11 @@ class AdbKey(val privateKey: RSAPrivateCrtKey) {
             .put(rr.toFixedBytes().reversedArray())
             .putInt(privateKey.publicExponent.toInt())
             .array()
-        return Base64.getEncoder().encodeToString(struct) + " scrcpy@android"
+        return encodeBase64(struct) + " scrcpy@android"
     }
+
+    // java.util.Base64 requires Android 8, and android.util.Base64 is not available in unit tests
+    private fun encodeBase64(data: ByteArray): String = Base64.toBase64String(data)
 
     private fun BigInteger.toFixedBytes(): ByteArray {
         val bytes = toByteArray() // may have a leading 0 sign byte, or be shorter than KEY_BYTES
@@ -68,12 +73,19 @@ class AdbKey(val privateKey: RSAPrivateCrtKey) {
             return AdbKey(generator.generateKeyPair().private as RSAPrivateCrtKey)
         }
 
+        /** Decode a PKCS#8 key. */
+        private fun decode(encoded: ByteArray): AdbKey {
+            // On Android 5, a key generated from a PKCS8EncodedKeySpec is not a RSAPrivateCrtKey
+            val key = PrivateKeyFactory.createKey(encoded) as RSAPrivateCrtKeyParameters
+            val spec = RSAPrivateCrtKeySpec(
+                key.modulus, key.publicExponent, key.exponent, key.p, key.q, key.dp, key.dq, key.qInv,
+            )
+            return AdbKey(KeyFactory.getInstance("RSA").generatePrivate(spec) as RSAPrivateCrtKey)
+        }
+
         @Synchronized
         fun loadOrCreate(file: File): AdbKey {
-            if (file.exists()) {
-                val spec = PKCS8EncodedKeySpec(file.readBytes())
-                return AdbKey(KeyFactory.getInstance("RSA").generatePrivate(spec) as RSAPrivateCrtKey)
-            }
+            if (file.exists()) return decode(file.readBytes())
             val key = generate()
             // Write then rename, to never leave a truncated key behind
             val temp = File(file.path + ".tmp")

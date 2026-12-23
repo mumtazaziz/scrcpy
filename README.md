@@ -9,7 +9,7 @@ An Android app to display and control other Android devices via ADB, like
 - No native code: the ADB protocol is implemented in Kotlin
 - Plain XML views, using the theme of the system (One UI, MIUI, Material…)
 
-This app requires Android 8. The controlled device requires Android 5 for video, and Android 11 for audio.
+This app requires Android 5. The controlled device requires Android 5 for video, and Android 11 for audio.
 
 ## Usage
 

@@ -80,7 +80,11 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback {
         }
         // Like camera apps, avoid the transition of the system on rotation
         window.attributes = window.attributes.apply {
-            rotationAnimation = WindowManager.LayoutParams.ROTATION_ANIMATION_SEAMLESS
+            rotationAnimation = if (Build.VERSION.SDK_INT >= 26) {
+                WindowManager.LayoutParams.ROTATION_ANIMATION_SEAMLESS
+            } else {
+                WindowManager.LayoutParams.ROTATION_ANIMATION_JUMPCUT
+            }
         }
         if (Build.VERSION.SDK_INT >= 30) {
             root.setOnApplyWindowInsetsListener { view, insets ->
@@ -124,7 +128,7 @@ class MirrorActivity : Activity(), SurfaceHolder.Callback {
         @Suppress("DEPRECATION")
         val usbDevice = intent.getParcelableExtra<UsbDevice>(EXTRA_USB_DEVICE)
         if (usbDevice != null) {
-            val manager = getSystemService(UsbManager::class.java)
+            val manager = getSystemService(USB_SERVICE) as UsbManager
             return { UsbTransport(manager, usbDevice) }
         }
         val address = intent.getStringExtra(EXTRA_ADDRESS)?.let(HostPort::parse) ?: return null

@@ -7,6 +7,7 @@ import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
 import android.hardware.usb.UsbRequest
+import android.os.Build
 import java.io.IOException
 import java.nio.ByteBuffer
 
@@ -44,7 +45,7 @@ class UsbTransport(manager: UsbManager, device: UsbDevice) : AdbTransport {
             readBuffer.clear()
             readBuffer.limit(minOf(buffer.size - offset, MAX_TRANSFER))
             synchronized(requestLock) {
-                if (closed || !request.queue(readBuffer)) throw IOException("USB connection closed")
+                if (closed || !queueRead()) throw IOException("USB connection closed")
                 reading = true
             }
             val completed = connection.requestWait()
@@ -64,6 +65,10 @@ class UsbTransport(manager: UsbManager, device: UsbDevice) : AdbTransport {
             offset += read
         }
     }
+
+    @Suppress("DEPRECATION")
+    private fun queueRead(): Boolean =
+        if (Build.VERSION.SDK_INT >= 26) request.queue(readBuffer) else request.queue(readBuffer, readBuffer.limit())
 
     override fun write(message: AdbMessage) = synchronized(writeLock) {
         if (synchronized(requestLock) { closed }) throw IOException("USB connection closed")

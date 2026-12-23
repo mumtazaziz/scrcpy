@@ -58,7 +58,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = Settings(this)
-        usbManager = getSystemService(UsbManager::class.java)
+        usbManager = getSystemService(USB_SERVICE) as UsbManager
         setContentView(R.layout.activity_main)
 
         addressField = findViewById(R.id.address)
@@ -75,10 +75,13 @@ class MainActivity : Activity() {
             addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
             addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
         }
-        // The flag is ignored before Android 13. A forged broadcast would be harmless: the permission is always checked.
-        @SuppressLint("InlinedApi")
-        val flags = RECEIVER_NOT_EXPORTED
-        registerReceiver(usbReceiver, filter, flags)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(usbReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            // A forged broadcast would be harmless: the permission is always checked
+            @SuppressLint("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(usbReceiver, filter)
+        }
     }
 
     override fun onResume() {
